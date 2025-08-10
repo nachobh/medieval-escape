@@ -1,10 +1,29 @@
+<!DOCTYPE html>
 <html lang="en">
-    <head>
-        <title>Medieval Escape</title>
-    </head>
-    <body>
-        <header>Top HUD</header>
-        <main>Game</main>
-        <footer>Bottom HUD</footer>
-    </body>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medieval Escape</title>
+   
+</head>
+<body>
+    <header>
+        <div class="health-hud">
+            <span>Health:</span>
+            <span id="healthText">100%</span>
+        </div>
+    </header>
+
+    <main>
+        <div class="game-container">
+            <textarea class="textbox" id="gameText" readonly></textarea>
+        </div>
+    </main>
+
+    <footer>
+        <div class="controls">
+            <button class="btn" id="nextBtn">Next</button>
+        </div>
+    </footer>
+</body>
 </html>
