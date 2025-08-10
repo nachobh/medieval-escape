@@ -4,7 +4,163 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Medieval Escape</title>
-   
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: #ecf0f1;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px;
+            border-bottom: 2px solid #e74c3c;
+            text-align: center;
+        }
+
+        .health-hud {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .health-bar {
+            width: 200px;
+            height: 20px;
+            background: #2c3e50;
+            border: 2px solid #e74c3c;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .health-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #e74c3c, #c0392b);
+            width: 100%;
+            transition: width 0.3s ease;
+        }
+
+        main {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: rgba(0, 0, 0, 0.9);
+            border: 3px solid #8b4513;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 0 20px rgba(139, 69, 19, 0.5);
+        }
+
+        .textbox {
+            width: 160px;
+            height: 120px;
+            background: #1a1a1a;
+            border: 2px solid #8b4513;
+            border-radius: 5px;
+            padding: 10px;
+            font-size: 12px;
+            line-height: 1.4;
+            overflow-y: auto;
+            color: #f4f4f4;
+            resize: none;
+            font-family: 'Courier New', monospace;
+        }
+
+        .textbox:focus {
+            outline: none;
+            border-color: #d2691e;
+        }
+
+        footer {
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px;
+            border-top: 2px solid #e74c3c;
+            text-align: center;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #8b4513, #a0522d);
+            color: #f4f4f4;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+        }
+
+        .btn:hover {
+            background: linear-gradient(135deg, #a0522d, #cd853f);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            background: #666;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .choice-btn {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            margin: 0 5px;
+        }
+
+        .choice-btn:hover {
+            background: linear-gradient(135deg, #34495e, #4a5f6b);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Scrollbar styling */
+        .textbox::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .textbox::-webkit-scrollbar-track {
+            background: #1a1a1a;
+        }
+
+        .textbox::-webkit-scrollbar-thumb {
+            background: #8b4513;
+            border-radius: 3px;
+        }
+
+        .textbox::-webkit-scrollbar-thumb:hover {
+            background: #a0522d;
+        }
+    </style>
 </head>
 <body>
     <header>
