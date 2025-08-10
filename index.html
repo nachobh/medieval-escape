@@ -67,8 +67,8 @@
         }
 
         .textbox {
-            width: 160px;
-            height: 120px;
+            width: 320px;
+            height: 240px;
             background: #1a1a1a;
             border: 2px solid #8b4513;
             border-radius: 5px;
@@ -166,20 +166,398 @@
     <header>
         <div class="health-hud">
             <span>Health:</span>
+            <div class="health-bar">
+                <div class="health-fill" id="healthFill"></div>
+            </div>
             <span id="healthText">100%</span>
         </div>
     </header>
 
     <main>
         <div class="game-container">
-            <textarea class="textbox" id="gameText" readonly></textarea>
+            <label for="gameText"> </label><textarea class="textbox" id="gameText" readonly></textarea>
         </div>
     </main>
 
     <footer>
         <div class="controls">
             <button class="btn" id="nextBtn">Next</button>
+            <button class="btn choice-btn hidden" id="choiceA">A) Look around</button>
+            <button class="btn choice-btn hidden" id="choiceB">B) Move</button>
         </div>
     </footer>
+
+    <script>
+        // Game data structure for branching storylines
+        const gameStory = {
+            nodes: {
+                "start": {
+                    id: "start",
+                    text: "You woke up. Everything is dark. You only hear silence. Your ankles are tied. Your hands are in your back. You can't move them. They are tied as well.",
+                    type: "story",
+                    next: "kidnapped"
+                },
+                "kidnapped": {
+                    id: "kidnapped",
+                    text: "Have I been kidnapped?",
+                    type: "story",
+                    next: "light"
+                },
+                "light": {
+                    id: "light",
+                    text: "You seem some light coming through what appears to be a window. Little by little, you start seeing what is in your surroundings.",
+                    type: "story",
+                    next: "what_to_do"
+                },
+                "what_to_do": {
+                    id: "what_to_do",
+                    text: "What do you do?",
+                    type: "story",
+                    next: "initial_choice"
+                },
+                "initial_choice": {
+                    id: "initial_choice",
+                    type: "choice",
+                    options: [
+                        {
+                            text: "a) Look around",
+                            next: "look_around"
+                        },
+                        {
+                            text: "b) Move",
+                            next: "move_initial"
+                        }
+                    ]
+                },
+                "move_initial": {
+                    id: "move_initial",
+                    text: "You try to move but you can't. Your restraints are too tight.",
+                    type: "story",
+                    next: "look_around"
+                },
+                "look_around": {
+                    id: "look_around",
+                    text: "The light is reflecting in a piece of metal:",
+                    type: "story",
+                    next: "metal_choice"
+                },
+                "metal_choice": {
+                    id: "metal_choice",
+                    type: "choice",
+                    options: [
+                        {
+                            text: "a) Try to look closer",
+                            next: "look_closer"
+                        },
+                        {
+                            text: "b) Move towards the metal",
+                            next: "move_towards_metal"
+                        }
+                    ]
+                },
+                "move_towards_metal": {
+                    id: "move_towards_metal",
+                    text: "You got cut by the metal of what looks like to be a sword",
+                    type: "story",
+                    healthEffect: -10,
+                    next: "cut_rope_choice"
+                },
+                "look_closer": {
+                    id: "look_closer",
+                    text: "The shining metal seems to be some kind of sword",
+                    type: "story",
+                    next: "cut_rope_choice"
+                },
+                "cut_rope_choice": {
+                    id: "cut_rope_choice",
+                    type: "choice",
+                    options: [
+                        {
+                            text: "Try to cut the rope that ties your hands with the sword",
+                            next: "cut_rope"
+                        }
+                    ]
+                },
+                "cut_rope": {
+                    id: "cut_rope",
+                    text: "You carefully maneuver your hands to reach the sword and start cutting the rope...",
+                    type: "story",
+                    next: "rope_cut"
+                },
+                "rope_cut": {
+                    id: "rope_cut",
+                    text: "Success! Your hands are now free. You can feel the rope fibers falling away.",
+                    type: "story",
+                    next: "hands_free"
+                },
+                "hands_free": {
+                    id: "hands_free",
+                    text: "With your hands free, you can now work on freeing your ankles. The sword is still within reach.",
+                    type: "story",
+                    next: "ankles_choice"
+                },
+                "ankles_choice": {
+                    id: "ankles_choice",
+                    type: "choice",
+                    options: [
+                        {
+                            text: "a) Cut the ankle ropes with the sword",
+                            next: "cut_ankles"
+                        },
+                        {
+                            text: "b) Try to untie the ankle ropes manually",
+                            next: "untie_ankles"
+                        }
+                    ]
+                },
+                "cut_ankles": {
+                    id: "cut_ankles",
+                    text: "You carefully cut the ropes around your ankles. The sword is sharp and makes quick work of the restraints.",
+                    type: "story",
+                    next: "completely_free"
+                },
+                "untie_ankles": {
+                    id: "untie_ankles",
+                    text: "You struggle with the knots, but eventually manage to loosen them enough to slip your feet free.",
+                    type: "story",
+                    next: "completely_free"
+                },
+                "completely_free": {
+                    id: "completely_free",
+                    text: "You are now completely free! You can stand up and move around. The room appears to be some kind of dungeon or cellar.",
+                    type: "story",
+                    next: "escape_choice"
+                },
+                "escape_choice": {
+                    id: "escape_choice",
+                    type: "choice",
+                    options: [
+                        {
+                            text: "a) Look for an exit",
+                            next: "look_exit"
+                        },
+                        {
+                            text: "b) Search the room for clues",
+                            next: "search_room"
+                        }
+                    ]
+                },
+                "look_exit": {
+                    id: "look_exit",
+                    text: "You scan the walls and see a heavy wooden door on one side and what might be a window high up on another wall.",
+                    type: "story",
+                    next: "exit_choice"
+                },
+                "exit_choice": {
+                    id: "exit_choice",
+                    type: "choice",
+                    options: [
+                        {
+                            text: "a) Try the door",
+                            next: "try_door"
+                        },
+                        {
+                            text: "b) Try to reach the window",
+                            next: "try_window"
+                        }
+                    ]
+                },
+                "try_door": {
+                    id: "try_door",
+                    text: "The door is locked from the outside. You'll need to find another way out.",
+                    type: "story",
+                    next: "try_window"
+                },
+                "try_window": {
+                    id: "try_window",
+                    text: "The window is too high to reach, but you notice it's not barred. If you could find something to stand on...",
+                    type: "story",
+                    next: "search_room"
+                },
+                "search_room": {
+                    id: "search_room",
+                    text: "You search the room and find an old wooden crate that might be strong enough to stand on.",
+                    type: "story",
+                    next: "crate_choice"
+                },
+                "crate_choice": {
+                    id: "crate_choice",
+                    type: "choice",
+                    options: [
+                        {
+                            text: "a) Use the crate to reach the window",
+                            next: "use_crate"
+                        },
+                        {
+                            text: "b) Break the crate to use as a weapon",
+                            next: "break_crate"
+                        }
+                    ]
+                },
+                "use_crate": {
+                    id: "use_crate",
+                    text: "You carefully position the crate under the window and climb up. The window opens easily!",
+                    type: "story",
+                    next: "escape_success"
+                },
+                "break_crate": {
+                    id: "break_crate",
+                    text: "You break the crate into pieces. The noise might attract attention, but now you have wooden stakes as weapons.",
+                    type: "story",
+                    next: "armed_escape"
+                },
+                "escape_success": {
+                    id: "escape_success",
+                    text: "You squeeze through the window and find yourself in a dark alley. You've escaped!",
+                    type: "story",
+                    next: "game_end"
+                },
+                "armed_escape": {
+                    id: "armed_escape",
+                    text: "Armed with wooden stakes, you make your way to the window and escape. You're free and ready to defend yourself!",
+                    type: "story",
+                    next: "game_end"
+                },
+                "game_end": {
+                    id: "game_end",
+                    text: "Congratulations! You have successfully escaped from your captors. The medieval city awaits your next adventure...",
+                    type: "end"
+                }
+            },
+            startNode: "start"
+        };
+
+        // Game state
+        let currentNode = gameStory.startNode;
+        let health = 100;
+        let gameText = "";
+        let visitedNodes = new Set();
+
+        // DOM elements
+        const gameTextArea = document.getElementById('gameText');
+        const nextBtn = document.getElementById('nextBtn');
+        const choiceA = document.getElementById('choiceA');
+        const choiceB = document.getElementById('choiceB');
+        const healthFill = document.getElementById('healthFill');
+        const healthText = document.getElementById('healthText');
+
+        // Initialize game
+        function initGame() {
+            updateHealth();
+            displayCurrentNode();
+            setupEventListeners();
+        }
+
+        // Update health display
+        function updateHealth() {
+            health = Math.max(0, Math.min(100, health)); // Clamp between 0 and 100
+            healthFill.style.width = health + '%';
+            healthText.textContent = health + '%';
+            
+            // Change health bar color based on health level
+            if (health > 60) {
+                healthFill.style.background = 'linear-gradient(90deg, #e74c3c, #c0392b)';
+            } else if (health > 30) {
+                healthFill.style.background = 'linear-gradient(90deg, #f39c12, #e67e22)';
+            } else {
+                healthFill.style.background = 'linear-gradient(90deg, #e74c3c, #c0392b)';
+            }
+        }
+
+        // Display current node
+        function displayCurrentNode() {
+            const node = gameStory.nodes[currentNode];
+            
+            if (!node) {
+                console.error('Node not found:', currentNode);
+                return;
+            }
+
+            if (node.type === 'story') {
+                hideChoices();
+                if (!visitedNodes.has(node.id)) {
+                    gameText += node.text + '\n\n';
+                    visitedNodes.add(node.id);
+                }
+                gameTextArea.value = gameText;
+                gameTextArea.scrollTop = gameTextArea.scrollHeight;
+                
+                // Apply health effects
+                if (node.healthEffect) {
+                    health += node.healthEffect;
+                    updateHealth();
+                }
+                
+                // Auto-advance if there's a next node
+                if (node.next) {
+                    currentNode = node.next;
+                    setTimeout(displayCurrentNode, 1000); // Small delay for readability
+                }
+            } else if (node.type === 'choice') {
+                showChoices(node.options);
+            } else if (node.type === 'end') {
+                hideChoices();
+                if (!visitedNodes.has(node.id)) {
+                    gameText += node.text + '\n\n';
+                    visitedNodes.add(node.id);
+                }
+                gameTextArea.value = gameText;
+                gameTextArea.scrollTop = gameTextArea.scrollHeight;
+                nextBtn.disabled = true;
+                nextBtn.textContent = 'Game Complete';
+            }
+        }
+
+        // Show choice buttons
+        function showChoices(options) {
+            nextBtn.classList.add('hidden');
+            choiceA.classList.remove('hidden');
+            choiceB.classList.remove('hidden');
+            
+            // Update choice button text
+            if (options.length >= 1) {
+                choiceA.textContent = options[0].text;
+                choiceA.onclick = () => handleChoice(options[0].next);
+            }
+            
+            if (options.length >= 2) {
+                choiceB.textContent = options[1].text;
+                choiceB.onclick = () => handleChoice(options[1].next);
+            } else {
+                choiceB.classList.add('hidden');
+            }
+        }
+
+        // Hide choice buttons
+        function hideChoices() {
+            nextBtn.classList.remove('hidden');
+            choiceA.classList.add('hidden');
+            choiceB.classList.add('hidden');
+        }
+
+        // Handle next button click
+        function handleNext() {
+            const node = gameStory.nodes[currentNode];
+            if (node && node.next) {
+                currentNode = node.next;
+                displayCurrentNode();
+            }
+        }
+
+        // Handle choice selection
+        function handleChoice(nextNodeId) {
+            currentNode = nextNodeId;
+            hideChoices();
+            displayCurrentNode();
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            nextBtn.addEventListener('click', handleNext);
+        }
+
+        // Start the game when page loads
+        window.addEventListener('load', initGame);
+    </script>
 </body>
 </html>
