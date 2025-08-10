@@ -45,7 +45,7 @@
         .game-description {
             color: #bdc3c7;
             font-size: 0.9em;
-            max-width: 600px;
+            max-width: 540px;
             margin: 0 auto;
             line-height: 1.4;
             font-style: italic;
@@ -185,8 +185,8 @@
             background: #a0522d;
         }
     </style>
-</head>
-<body>
+    </head>
+    <body>
     <header>
         <div class="game-title">
             <h1>Medieval Escape</h1>
@@ -439,7 +439,7 @@
                     id: "escape_success",
                     text: "You squeeze through the window and find yourself in a dark alley. You've escaped!",
                     type: "story",
-                    next: "game_end"
+                    next: "forest_entrance"
                 },
                 "armed_escape": {
                     id: "armed_escape",
@@ -540,6 +540,7 @@
                     id: "look_cliff",
                     text: "You look around from the cliff. You can see the village clearly now, and it appears to have a church with a tall steeple.",
                     type: "story",
+                    setFlags: { sawChurchFromCliff: true },
                     next: "forest_return"
                 },
                 "go_down_cliff": {
@@ -553,17 +554,8 @@
                     id: "cliff_fall",
                     text: "The fall from the cliff has left you critically injured. If you were already wounded from the sword cut, this fall proves fatal.",
                     type: "story",
-                    next: "check_death"
-                },
-                "check_death": {
-                    id: "check_death",
-                    type: "choice",
-                    options: [
-                        {
-                            text: "Continue...",
-                            next: "death_cliff"
-                        }
-                    ]
+                    nextIfDead: "death_cliff",
+                    nextIfAlive: "forest_return"
                 },
                 "death_cliff": {
                     id: "death_cliff",
@@ -622,7 +614,12 @@
                         },
                         {
                             text: "b) Try to find the church",
-                            next: "find_church"
+                            next: "find_church",
+                            condition: { flag: "sawChurchFromCliff", equals: true }
+                        },
+                        {
+                            text: "c) Go to the tavern",
+                            next: "tavern_entry"
                         }
                     ]
                 },
@@ -635,6 +632,74 @@
                 "find_church": {
                     id: "find_church",
                     text: "You make your way to the church. The priest welcomes you and offers sanctuary. You've found safety and shelter!",
+                    type: "story",
+                    next: "church_hall"
+                },
+                "church_hall": {
+                    id: "church_hall",
+                    text: "Inside the church, candles flicker along stone walls. The priest offers you bread and water and asks what happened to you.",
+                    type: "story",
+                    next: "church_choice"
+                },
+                "church_choice": {
+                    id: "church_choice",
+                    type: "choice",
+                    options: [
+                        { text: "a) Tell him everything", next: "church_confession" },
+                        { text: "b) Ask for a place to rest", next: "church_rest" },
+                        { text: "c) Ask if the priest knows about the kidnappers", next: "church_kidnappers" }
+                    ]
+                },
+                "church_confession": {
+                    id: "church_confession",
+                    text: "You explain your ordeal. The priest listens carefully and promises to alert the village guard.",
+                    type: "story",
+                    next: "village_success"
+                },
+                "church_rest": {
+                    id: "church_rest",
+                    text: "You rest on a wooden pew. The calm atmosphere restores your strength.",
+                    type: "story",
+                    healthEffect: 100,
+                    next: "village_success"
+                },
+                "church_kidnappers": {
+                    id: "church_kidnappers",
+                    text: "The priest lowers his voice: rumors speak of bandits hiding near the old mill beyond the forest.",
+                    type: "story",
+                    next: "village_success"
+                },
+                "tavern_entry": {
+                    id: "tavern_entry",
+                    text: "You enter the tavern. Laughter and music fill the air. A barkeep eyes you curiously.",
+                    type: "story",
+                    next: "tavern_choice"
+                },
+                "tavern_choice": {
+                    id: "tavern_choice",
+                    type: "choice",
+                    options: [
+                        { text: "a) Ask for information", next: "tavern_info" },
+                        { text: "b) Order food and rest", next: "tavern_rest" },
+                        { text: "c) Look for someone suspicious", next: "tavern_suspicious" }
+                    ]
+                },
+                "tavern_info": {
+                    id: "tavern_info",
+                    text: "The barkeep mentions strangers seen near the cliff at dusk. He suggests caution.",
+                    type: "story",
+                    next: "village_success"
+                },
+                "tavern_rest": {
+                    id: "tavern_rest",
+                    text: "You eat a warm meal and rest by the hearth. You feel revitalized.",
+                    type: "story",
+                    healthEffect: 100,
+                    next: "village_success"
+                },
+                "tavern_suspicious": {
+                    id: "tavern_suspicious",
+                    text: "A hooded figure slips out the back. You note the direction—they head toward the old mill road.",
                     type: "story",
                     next: "village_success"
                 },
@@ -658,6 +723,7 @@
         let health = 100;
         let gameText = "";
         let visitedNodes = new Set();
+        let flags = {};
 
         // DOM elements
         const gameTextArea = document.getElementById('gameText');
@@ -705,6 +771,10 @@
                 if (!visitedNodes.has(node.id)) {
                     gameText += node.text + '\n\n';
                     visitedNodes.add(node.id);
+                    // apply flags when first visiting node
+                    if (node.setFlags) {
+                        Object.entries(node.setFlags).forEach(([k, v]) => { flags[k] = v; });
+                    }
                 }
                 gameTextArea.value = gameText;
                 gameTextArea.scrollTop = gameTextArea.scrollHeight;
@@ -721,9 +791,14 @@
                 }
                 
                 // Auto-advance if there's a next node
-                if (node.next) {
-                    currentNode = node.next;
-                    setTimeout(displayCurrentNode, 1000); // Small delay for readability
+                if (node.next || node.nextIfDead || node.nextIfAlive) {
+                    if (node.nextIfDead || node.nextIfAlive) {
+                        const isDead = health <= 0;
+                        currentNode = isDead ? (node.nextIfDead || node.next) : (node.nextIfAlive || node.next);
+                    } else {
+                        currentNode = node.next;
+                    }
+                    setTimeout(displayCurrentNode, 600);
                 }
             } else if (node.type === 'choice') {
                 showChoices(node.options);
@@ -747,25 +822,26 @@
             choiceB.classList.remove('hidden');
             choiceC.classList.remove('hidden');
             
-            // Update choice button text
-            if (options.length >= 1) {
-                choiceA.textContent = options[0].text;
-                choiceA.onclick = () => handleChoice(options[0].next);
-            }
-            
-            if (options.length >= 2) {
-                choiceB.textContent = options[1].text;
-                choiceB.onclick = () => handleChoice(options[1].next);
-            } else {
-                choiceB.classList.add('hidden');
-            }
-            
-            if (options.length >= 3) {
-                choiceC.textContent = options[2].text;
-                choiceC.onclick = () => handleChoice(options[2].next);
-            } else {
-                choiceC.classList.add('hidden');
-            }
+            // Filter options by conditions
+            const allowed = options.filter(opt => {
+                if (!opt.condition) return true;
+                const { flag, equals } = opt.condition;
+                return (flags[flag] || false) === equals;
+            });
+
+            // Reset all buttons hidden
+            choiceA.classList.add('hidden');
+            choiceB.classList.add('hidden');
+            choiceC.classList.add('hidden');
+
+            // Render up to three allowed options
+            const btns = [choiceA, choiceB, choiceC];
+            allowed.slice(0, 3).forEach((opt, idx) => {
+                const btn = btns[idx];
+                btn.textContent = opt.text;
+                btn.onclick = () => handleChoice(opt.next);
+                btn.classList.remove('hidden');
+            });
         }
 
         // Hide choice buttons
@@ -800,5 +876,5 @@
         // Start the game when page loads
         window.addEventListener('load', initGame);
     </script>
-</body>
+    </body>
 </html>
