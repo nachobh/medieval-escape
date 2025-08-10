@@ -1,9 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Medieval Escape</title>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="description" content="Medieval Escape - A text-based adventure game where you wake up tied up in a dark dungeon. Make choices to escape your captors and survive in a medieval world filled with danger and mystery.">
+        <meta name="keywords" content="medieval, escape, adventure, text game, interactive fiction, dungeon, sword, medieval escape">
+        <title>Medieval Escape</title>
     <style>
         * {
             margin: 0;
@@ -25,6 +27,28 @@
             padding: 15px;
             border-bottom: 2px solid #e74c3c;
             text-align: center;
+        }
+
+        .game-title {
+            margin-bottom: 15px;
+        }
+
+        .game-title h1 {
+            color: #f39c12;
+            font-size: 2.5em;
+            margin-bottom: 5px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+            font-family: 'Times New Roman', serif;
+            font-weight: bold;
+        }
+
+        .game-description {
+            color: #bdc3c7;
+            font-size: 0.9em;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.4;
+            font-style: italic;
         }
 
         .health-hud {
@@ -67,8 +91,8 @@
         }
 
         .textbox {
-            width: 320px;
-            height: 240px;
+            width: 480px;
+            height: 300px;
             background: #1a1a1a;
             border: 2px solid #8b4513;
             border-radius: 5px;
@@ -164,6 +188,10 @@
 </head>
 <body>
     <header>
+        <div class="game-title">
+            <h1>Medieval Escape</h1>
+            <p class="game-description">A text-based adventure where you wake up tied in a dark dungeon. Make choices to escape your captors and survive in a medieval world of danger and mystery.</p>
+        </div>
         <div class="health-hud">
             <span>Health:</span>
             <div class="health-bar">
@@ -179,13 +207,14 @@
         </div>
     </main>
 
-    <footer>
-        <div class="controls">
-            <button class="btn" id="nextBtn">Next</button>
-            <button class="btn choice-btn hidden" id="choiceA">A) Look around</button>
-            <button class="btn choice-btn hidden" id="choiceB">B) Move</button>
-        </div>
-    </footer>
+            <footer>
+            <div class="controls">
+                <button class="btn" id="nextBtn">Next</button>
+                <button class="btn choice-btn hidden" id="choiceA">A) Look around</button>
+                <button class="btn choice-btn hidden" id="choiceB">B) Move</button>
+                <button class="btn choice-btn hidden" id="choiceC">C) Third option</button>
+            </div>
+        </footer>
 
     <script>
         // Game data structure for branching storylines
@@ -205,7 +234,7 @@
                 },
                 "light": {
                     id: "light",
-                    text: "You seem some light coming through what appears to be a window. Little by little, you start seeing what is in your surroundings.",
+                    text: "You see some light coming through what appears to be a window. Little by little, you start seeing what is in your surroundings.",
                     type: "story",
                     next: "what_to_do"
                 },
@@ -416,11 +445,208 @@
                     id: "armed_escape",
                     text: "Armed with wooden stakes, you make your way to the window and escape. You're free and ready to defend yourself!",
                     type: "story",
+                    next: "forest_entrance"
+                },
+                "forest_entrance": {
+                    id: "forest_entrance",
+                    text: "Outside the cottage where you were kidnapped, there is a dense forest. The air is fresh and you can hear birds singing in the distance.",
+                    type: "story",
+                    next: "forest_choice"
+                },
+                "forest_choice": {
+                    id: "forest_choice",
+                    type: "choice",
+                    options: [
+                        {
+                            text: "a) Go East",
+                            next: "east_path"
+                        },
+                        {
+                            text: "b) Go West",
+                            next: "west_path"
+                        },
+                        {
+                            text: "c) Go North",
+                            next: "north_path"
+                        }
+                    ]
+                },
+                "east_path": {
+                    id: "east_path",
+                    text: "You walk east through the forest and find a beautiful lake. The water is crystal clear and reflects the sunlight.",
+                    type: "story",
+                    next: "lake_choice"
+                },
+                "lake_choice": {
+                    id: "lake_choice",
+                    type: "choice",
+                    options: [
+                        {
+                            text: "a) Drink some water",
+                            next: "drink_water"
+                        },
+                        {
+                            text: "b) Try to swim to clean your wounds",
+                            next: "try_swim"
+                        }
+                    ]
+                },
+                "drink_water": {
+                    id: "drink_water",
+                    text: "You drink the fresh water from the lake. It's pure and refreshing. Your health is restored to full!",
+                    type: "story",
+                    healthEffect: 100, // This will restore to full health
+                    next: "forest_return"
+                },
+                "try_swim": {
+                    id: "try_swim",
+                    text: "You try to swim but you don't know how. The water is deeper than expected and you start to panic. You drown in the lake.",
+                    type: "story",
+                    healthEffect: -100, // This will kill you
+                    next: "death_swimming"
+                },
+                "death_swimming": {
+                    id: "death_swimming",
+                    text: "You have drowned in the lake. Your adventure ends here.",
+                    type: "end"
+                },
+                "forest_return": {
+                    id: "forest_return",
+                    text: "Feeling refreshed, you return to the forest entrance.",
+                    type: "story",
+                    next: "forest_choice"
+                },
+                "west_path": {
+                    id: "west_path",
+                    text: "You walk west through the forest and reach a steep cliff. From here you can see a small village in the distance to the right.",
+                    type: "story",
+                    next: "cliff_choice"
+                },
+                "cliff_choice": {
+                    id: "cliff_choice",
+                    type: "choice",
+                    options: [
+                        {
+                            text: "a) Look around",
+                            next: "look_cliff"
+                        },
+                        {
+                            text: "b) Go down",
+                            next: "go_down_cliff"
+                        }
+                    ]
+                },
+                "look_cliff": {
+                    id: "look_cliff",
+                    text: "You look around from the cliff. You can see the village clearly now, and it appears to have a church with a tall steeple.",
+                    type: "story",
+                    next: "forest_return"
+                },
+                "go_down_cliff": {
+                    id: "go_down_cliff",
+                    text: "You attempt to climb down the cliff, but it's too steep and dangerous. You fall and are severely injured.",
+                    type: "story",
+                    healthEffect: -90,
+                    next: "cliff_fall"
+                },
+                "cliff_fall": {
+                    id: "cliff_fall",
+                    text: "The fall from the cliff has left you critically injured. If you were already wounded from the sword cut, this fall proves fatal.",
+                    type: "story",
+                    next: "check_death"
+                },
+                "check_death": {
+                    id: "check_death",
+                    type: "choice",
+                    options: [
+                        {
+                            text: "Continue...",
+                            next: "death_cliff"
+                        }
+                    ]
+                },
+                "death_cliff": {
+                    id: "death_cliff",
+                    text: "Your injuries are too severe. You succumb to your wounds and die.",
+                    type: "end"
+                },
+                "north_path": {
+                    id: "north_path",
+                    text: "You walk north through the forest. The path splits into multiple directions.",
+                    type: "story",
+                    next: "north_choice"
+                },
+                "north_choice": {
+                    id: "north_choice",
+                    type: "choice",
+                    options: [
+                        {
+                            text: "a) Go East",
+                            next: "north_east"
+                        },
+                        {
+                            text: "b) Go North",
+                            next: "north_north"
+                        },
+                        {
+                            text: "c) Go West",
+                            next: "north_west"
+                        }
+                    ]
+                },
+                "north_east": {
+                    id: "north_east",
+                    text: "You walk east from the northern path and find yourself back at the lake.",
+                    type: "story",
+                    next: "lake_choice"
+                },
+                "north_north": {
+                    id: "north_north",
+                    text: "You continue north and arrive at the village. It's a small medieval settlement with stone buildings and narrow streets.",
+                    type: "story",
+                    next: "village_choice"
+                },
+                "north_west": {
+                    id: "north_west",
+                    text: "You walk west from the northern path and reach the cliff again. From here you can see the village below.",
+                    type: "story",
+                    next: "cliff_choice"
+                },
+                "village_choice": {
+                    id: "village_choice",
+                    type: "choice",
+                    options: [
+                        {
+                            text: "a) Try to find someone",
+                            next: "find_someone"
+                        },
+                        {
+                            text: "b) Try to find the church",
+                            next: "find_church"
+                        }
+                    ]
+                },
+                "find_someone": {
+                    id: "find_someone",
+                    text: "You walk through the village and find a local merchant. He's shocked to see you injured and offers to help. You've found safety!",
+                    type: "story",
+                    next: "village_success"
+                },
+                "find_church": {
+                    id: "find_church",
+                    text: "You make your way to the church. The priest welcomes you and offers sanctuary. You've found safety and shelter!",
+                    type: "story",
+                    next: "village_success"
+                },
+                "village_success": {
+                    id: "village_success",
+                    text: "The villagers take care of your wounds and provide you with food and shelter. You've successfully escaped and found help in the medieval village.",
+                    type: "story",
                     next: "game_end"
                 },
                 "game_end": {
                     id: "game_end",
-                    text: "Congratulations! You have successfully escaped from your captors. The medieval city awaits your next adventure...",
+                    text: "Congratulations! You have successfully escaped from your captors and found safety. The medieval village welcomes you, and your adventure continues...",
                     type: "end"
                 }
             },
@@ -438,6 +664,7 @@
         const nextBtn = document.getElementById('nextBtn');
         const choiceA = document.getElementById('choiceA');
         const choiceB = document.getElementById('choiceB');
+        const choiceC = document.getElementById('choiceC');
         const healthFill = document.getElementById('healthFill');
         const healthText = document.getElementById('healthText');
 
@@ -484,7 +711,12 @@
                 
                 // Apply health effects
                 if (node.healthEffect) {
-                    health += node.healthEffect;
+                    if (node.healthEffect === 100) {
+                        // Special case: restore to full health
+                        health = 100;
+                    } else {
+                        health += node.healthEffect;
+                    }
                     updateHealth();
                 }
                 
@@ -513,6 +745,7 @@
             nextBtn.classList.add('hidden');
             choiceA.classList.remove('hidden');
             choiceB.classList.remove('hidden');
+            choiceC.classList.remove('hidden');
             
             // Update choice button text
             if (options.length >= 1) {
@@ -526,6 +759,13 @@
             } else {
                 choiceB.classList.add('hidden');
             }
+            
+            if (options.length >= 3) {
+                choiceC.textContent = options[2].text;
+                choiceC.onclick = () => handleChoice(options[2].next);
+            } else {
+                choiceC.classList.add('hidden');
+            }
         }
 
         // Hide choice buttons
@@ -533,6 +773,7 @@
             nextBtn.classList.remove('hidden');
             choiceA.classList.add('hidden');
             choiceB.classList.add('hidden');
+            choiceC.classList.add('hidden');
         }
 
         // Handle next button click
